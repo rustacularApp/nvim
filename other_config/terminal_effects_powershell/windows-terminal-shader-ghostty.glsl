@@ -4,7 +4,7 @@
 //          CUSTOMIZATION SETTINGS
 // ==========================================
 
-#define WIDGET_SCALE 0.40
+#define WIDGET_SCALE 0.25
 #define BG_COLOR_HSV vec3(0.33, 0.85, 0.025)
 #define FG_COLOR_HSV vec3(0.55, 0.85, 0.85)
 
