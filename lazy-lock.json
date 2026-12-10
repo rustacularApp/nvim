@@ -1,11 +1,11 @@
 {
   "LazyVim": { "branch": "main", "commit": "855de2264b7522ee0946c75127acc2ddca674e1b" },
-  "aerial.nvim": { "branch": "master", "commit": "fcc00b2bea7e831899087b7ba7cca073bcfe29cb" },
+  "aerial.nvim": { "branch": "master", "commit": "2f9fb98946b915c327e6d918508af53d59d9952a" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "bufferline.nvim": { "branch": "main", "commit": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3" },
   "calcium.nvim": { "branch": "main", "commit": "12fef4af256c12102855e1283cde0c2c78b87918" },
   "catppuccin": { "branch": "main", "commit": "edefef779ab08ce1a4a404713e3012b0d202bd35" },
-  "conform.nvim": { "branch": "master", "commit": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82" },
+  "conform.nvim": { "branch": "master", "commit": "a4938f667f36de219b97becb363c6d2296150ef2" },
   "convy.nvim": { "branch": "master", "commit": "7fb85ef4cbae330406f515698a51c678f23ff7a4" },
   "crates.nvim": { "branch": "main", "commit": "7039bc1d130e424232a7aa64ceddb170a154ff5b" },
   "flash.nvim": { "branch": "main", "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a" },
