@@ -38,7 +38,7 @@
   "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
   "quicker.nvim": { "branch": "master", "commit": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69" },
   "rust-import.nvim": { "branch": "master", "commit": "221a46edc1954319a0585cb486725bd5dd9be03b" },
-  "rustaceanvim": { "branch": "main", "commit": "34343f34d33f84bde42be24415f43f872a2b371b" },
+  "rustaceanvim": { "branch": "main", "commit": "c4a71006464f3a0256194af5b9be449cf93c9498" },
   "smear-cursor.nvim": { "branch": "main", "commit": "ddd99b36308bcbe67c507e388423d779107f2bd5" },
   "snacks.nvim": { "branch": "main", "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e" },
   "speedtyper.nvim": { "branch": "v2", "commit": "231bec830463bf8157ee1cfb42a4d7ce12334354" },
