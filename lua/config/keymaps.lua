@@ -1078,3 +1078,138 @@ vim.keymap.set({ "n", "v" }, "<leader>rh", function()
 				end)
 		end)
 end, { desc = "Interactive Global Macro" })
+
+
+
+
+local venn_templates = {
+  rs = { open = "/*", filler = "*", close = "*/" },
+  dart = { open = "/*", filler = "*", close = "*/" },
+  md = { open = "```", filler = "|", close = "```" },
+}
+
+-- :VennSpace <rs|dart|md> <lines>   (e.g. :VennSpace rs 5)
+vim.api.nvim_create_user_command("VennSpace", function(opts)
+  local lang = opts.fargs[1]
+  local n = tonumber((opts.fargs[2] or ""):match("^(%d+)$"))
+  local tpl = venn_templates[lang]
+
+  if not tpl or not n then
+    vim.notify("Usage: :VennSpace <rs|dart|md> <lines>", vim.log.levels.WARN)
+    return
+  end
+
+  local row = vim.api.nvim_win_get_cursor(0)[1] -- 1-indexed
+  local current_line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1] or ""
+  local indent = current_line:match("^(%s*)") or ""
+
+  local lines = { indent .. tpl.open }
+  for _ = 1, n do
+    table.insert(lines, indent .. tpl.filler)
+  end
+  table.insert(lines, indent .. tpl.close)
+
+  if current_line:match("^%s*$") then
+    vim.api.nvim_buf_set_lines(0, row - 1, row, false, lines)
+    vim.api.nvim_win_set_cursor(0, { row + 1, #indent })
+  else
+    vim.api.nvim_buf_set_lines(0, row, row, false, lines)
+    vim.api.nvim_win_set_cursor(0, { row + 2, #indent })
+  end
+end, {
+  nargs = "+",
+  complete = function(arg_lead, cmdline)
+    -- Only autocomplete the language as the first argument
+    if #vim.split(cmdline, "%s+") <= 2 then
+      return vim.tbl_filter(function(lang)
+        return lang:find(arg_lead, 1, true) == 1
+      end, { "rs", "dart", "md" })
+    end
+    return {}
+  end,
+})
+
+-- Enhanced Venn toggle
+function _G.Toggle_venn()
+  if not vim.b.venn_enabled then
+    vim.b.venn_enabled = true
+
+    vim.b.venn_prev_ve = vim.wo.virtualedit
+    vim.b.venn_prev_snacks_indent = vim.b.snacks_indent
+    vim.b.venn_prev_mini_indent = vim.b.miniindentscope_disable
+
+    vim.cmd("setlocal ve=all")
+    vim.b.snacks_indent = false
+    vim.b.miniindentscope_disable = true
+    vim.cmd("redraw")
+
+    local opts = { buffer = 0, noremap = true, silent = true }
+
+    -- Draw lines with Shift + hjkl
+    vim.keymap.set("n", "J", "<C-v>j:VBox<CR>", opts)
+    vim.keymap.set("n", "K", "<C-v>k:VBox<CR>", opts)
+    vim.keymap.set("n", "L", "<C-v>l:VBox<CR>", opts)
+    vim.keymap.set("n", "H", "<C-v>h:VBox<CR>", opts)
+
+    -- Draw box around visual block selection
+    vim.keymap.set("v", "f", ":VBox<CR>", opts)
+    vim.keymap.set("v", "<CR>", ":VBox<CR>", opts)
+
+    -- Non-destructive erase (fills visual block with spaces instead of shifting lines)
+    vim.keymap.set("x", "e", "r ", opts)
+
+    -- Stamp Unicode arrowheads at cursor without entering Insert mode
+    vim.keymap.set("n", "<M-h>", "r◄", opts)
+    vim.keymap.set("n", "<M-j>", "r▼", opts)
+    vim.keymap.set("n", "<M-k>", "r▲", opts)
+    vim.keymap.set("n", "<M-l>", "r►", opts)
+
+    vim.notify("Venn mode ON (indent guides hidden)", vim.log.levels.INFO)
+  else
+    vim.wo.virtualedit = vim.b.venn_prev_ve or ""
+    vim.b.snacks_indent = vim.b.venn_prev_snacks_indent
+    vim.b.miniindentscope_disable = vim.b.venn_prev_mini_indent
+    vim.cmd("redraw")
+
+    local n_keys = { "J", "K", "L", "H", "<M-h>", "<M-j>", "<M-k>", "<M-l>" }
+    for _, key in ipairs(n_keys) do
+      pcall(vim.keymap.del, "n", key, { buffer = 0 })
+    end
+    pcall(vim.keymap.del, "v", "f", { buffer = 0 })
+    pcall(vim.keymap.del, "v", "<CR>", { buffer = 0 })
+    pcall(vim.keymap.del, "x", "e", { buffer = 0 })
+
+    vim.b.venn_enabled = nil
+    vim.notify("Venn mode OFF", vim.log.levels.INFO)
+  end
+end
+
+vim.keymap.set("n", "<leader>vs", function()
+  vim.ui.select({ "rs", "dart", "md" }, {
+    prompt = "Venn canvas language:",
+  }, function(choice)
+    if not choice then
+      return
+    end
+    vim.schedule(function()
+      vim.cmd("stopinsert")
+      vim.api.nvim_feedkeys(":VennSpace " .. choice .. " ", "n", false)
+    end)
+  end)
+end, { desc = "Venn: Pick language & insert canvas" })
+
+vim.keymap.set("n", "<leader>vt", function()
+  _G.Toggle_venn()
+end, { desc = "Venn: Toggle drawing mode" })
+
+vim.keymap.set("v", "<leader>vc", function()
+  local l1 = vim.fn.line("v")
+  local l2 = vim.fn.line(".")
+  local s, e = math.min(l1, l2), math.max(l1, l2)
+  local lines = vim.api.nvim_buf_get_lines(0, s - 1, e, false)
+  for i, line in ipairs(lines) do
+    line = line:gsub("^(%s*)%*%s*$", "%1")
+    lines[i] = line:gsub("%s+$", "")
+  end
+  vim.api.nvim_buf_set_lines(0, s - 1, e, false, lines)
+end, { desc = "Venn: Clean filler stars & trailing spaces" })
