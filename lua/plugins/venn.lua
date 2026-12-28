@@ -2,7 +2,7 @@ return {
 	"jbyuki/venn.nvim",
 	keys = {
 		{
-			"<leader>v",
+			"<leader>vi",
 			function()
 				local venn_enabled = vim.b.venn_enabled
 				if not venn_enabled then
