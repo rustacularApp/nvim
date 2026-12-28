@@ -4,7 +4,7 @@ return {
   "jbyuki/venn.nvim",
   keys = {
     {
-      "<leader>v",
+      "<leader>vi",
       function()
         local win = vim.api.nvim_get_current_win()
         if not vim.b.venn_enabled then
